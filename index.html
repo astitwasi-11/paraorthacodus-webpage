@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IN SEARCH OF PARAORTHACODUS</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-pink: #ff2d78;
+    --deep-blue: #0a0e2a;
+    --cosmic: #060912;
+    --star-white: #e8eeff;
+    --gold: #ffd700;
+    --soft-glow: rgba(255,45,120,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cosmic);
+    color: var(--star-white);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ——— CANVAS LAYERS ——— */
+  #star-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ——— NAVIGATION ——— */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(6,9,18,0.9), transparent);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: rgba(232,238,255,0.5);
+    text-transform: uppercase;
+  }
+
+  .nav-chapters {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .nav-chapters a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: rgba(232,238,255,0.3);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-chapters a:hover { color: var(--neon-pink); }
+
+  /* ——— SECTIONS ——— */
+  section {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  /* ——— HERO ——— */
+  #hero {
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, #0d1535 0%, #060912 70%);
+  }
+
+  .hero-bg-pulse {
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,45,120,0.06) 0%, transparent 70%);
+    animation: pulse-bg 4s ease-in-out infinite;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-bg-pulse2 {
+    position: absolute;
+    width: 900px; height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(60,80,255,0.04) 0%, transparent 70%);
+    animation: pulse-bg 6s ease-in-out infinite reverse;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  @keyframes pulse-bg {
+    0%, 100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+    50% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; }
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.2rem, 6vw, 6rem);
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    color: #fff;
+    text-shadow:
+      0 0 40px rgba(255,45,120,0.8),
+      0 0 80px rgba(255,45,120,0.4),
+      0 0 160px rgba(255,45,120,0.2);
+    animation: title-appear 2.5s cubic-bezier(0.16,1,0.3,1) forwards,
+               title-float 6s ease-in-out 2.5s infinite;
+    opacity: 0;
+    transform: translateY(30px);
+    position: relative;
+    z-index: 2;
+    padding: 0 2rem;
+  }
+
+  @keyframes title-appear {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes title-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .hero-glitch {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .glitch-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.2rem, 6vw, 6rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    color: transparent;
+    text-align: center;
+    padding: 0 2rem;
+    animation: glitch 8s infinite;
+    -webkit-text-stroke: 1px rgba(255,45,120,0.3);
+  }
+
+  @keyframes glitch {
+    0%, 90%, 100% { clip-path: none; transform: none; opacity: 0; }
+    91% { clip-path: polygon(0 20%, 100% 20%, 100% 30%, 0 30%); transform: translate(-3px,0); opacity: 0.7; }
+    92% { clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%); transform: translate(3px,0); opacity: 0.5; }
+    93% { opacity: 0; }
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2vw, 1.5rem);
+    color: rgba(232,238,255,0.55);
+    text-align: center;
+    letter-spacing: 0.1em;
+    margin-top: 1.5rem;
+    animation: fade-in 3s 1.5s forwards;
+    opacity: 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  @keyframes fade-in {
+    to { opacity: 1; }
+  }
+
+  .scroll-indicator {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fade-in 3s 3s forwards;
+    opacity: 0;
+    z-index: 2;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(255,45,120,0.8), transparent);
+    animation: scroll-pulse 2s ease-in-out infinite;
+  }
+
+  .scroll-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(255,45,120,0.5);
+    text-transform: uppercase;
+  }
+
+  @keyframes scroll-pulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  /* ——— CHAPTER LABEL ——— */
+  .chapter-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: rgba(255,45,120,0.6);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.8s ease;
+  }
+
+  .chapter-label.visible { opacity: 1; transform: translateY(0); }
+
+  /* ——— CHAPTER TITLE ——— */
+  .chapter-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 600;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s ease 0.2s;
+    padding: 0 2rem;
+  }
+
+  .chapter-title.visible { opacity: 1; transform: translateY(0); }
+
+  /* ——— STORY CONTAINER ——— */
+  .story-box {
+    max-width: 700px;
+    width: 90%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,45,120,0.15);
+    border-radius: 2px;
+    padding: 3rem;
+    backdrop-filter: blur(20px);
+    margin-top: 3rem;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1s ease 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .story-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 60px; height: 1px;
+    background: var(--neon-pink);
+  }
+
+  .story-box::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 60px; height: 1px;
+    background: var(--neon-pink);
+  }
+
+  .story-box.visible { opacity: 1; transform: translateY(0); }
+
+  .story-text {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.9;
+    color: rgba(232,238,255,0.75);
+    font-weight: 300;
+  }
+
+  .story-quote {
+    font-style: italic;
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    color: rgba(232,238,255,0.55);
+    border-left: 2px solid rgba(255,45,120,0.4);
+    padding-left: 1.5rem;
+    margin: 1.5rem 0;
+    line-height: 1.7;
+  }
+
+  /* ——— CHAPTER 1: FIRST GLANCE ——— */
+  #ch1 {
+    background: radial-gradient(ellipse at 50% 80%, rgba(255,180,80,0.08) 0%, transparent 60%),
+                linear-gradient(to bottom, #060912 0%, #0d0a18 100%);
+  }
+
+  .petal {
+    position: absolute;
+    width: 8px; height: 12px;
+    background: rgba(255,160,80,0.25);
+    border-radius: 50% 0 50% 0;
+    animation: petal-fall linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes petal-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .sun-glow {
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,180,60,0.12) 0%, transparent 70%);
+    top: 60%; right: 15%;
+    animation: sun-pulse 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes sun-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.2); opacity: 1; }
+  }
+
+  /* ——— CHAPTER 2: SILENT LOVE ——— */
+  #ch2 {
+    background: radial-gradient(ellipse at 30% 30%, rgba(20,40,100,0.4) 0%, transparent 60%),
+                linear-gradient(to bottom, #060912, #040820);
+  }
+
+  .typewriter {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: rgba(100,140,255,0.6);
+    letter-spacing: 0.1em;
+    overflow: hidden;
+    border-right: 2px solid rgba(100,140,255,0.8);
+    white-space: nowrap;
+    animation: type-text 4s steps(40,end) infinite, blink-cursor 0.75s step-end infinite;
+    max-width: 100%;
+  }
+
+  @keyframes type-text {
+    0%, 15% { width: 0; }
+    80%, 100% { width: 100%; }
+  }
+
+  @keyframes blink-cursor {
+    50% { border-color: transparent; }
+  }
+
+  .floating-msg {
+    display: inline-block;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(100,140,255,0.15);
+    border-radius: 18px 18px 0 18px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+    color: rgba(232,238,255,0.5);
+    margin: 0.5rem 0;
+    animation: msg-float 4s ease-in-out infinite;
+    font-style: italic;
+  }
+
+  .floating-msg.right {
+    border-radius: 18px 18px 18px 0;
+    background: rgba(255,45,120,0.06);
+    border-color: rgba(255,45,120,0.1);
+    align-self: flex-end;
+  }
+
+  @keyframes msg-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .messages-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+
+  /* ——— CHAPTER 3: DISTANCE ——— */
+  #ch3 {
+    background: radial-gradient(ellipse at 50% 50%, rgba(20,50,80,0.2) 0%, transparent 70%),
+                linear-gradient(to bottom, #040820, #060912);
+  }
+
+  .rain-container {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .rain-drop {
+    position: absolute;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(100,160,255,0.4));
+    animation: rain-fall linear infinite;
+  }
+
+  @keyframes rain-fall {
+    0% { transform: translateY(-100px); opacity: 0; }
+    10% { opacity: 1; }
+    100% { transform: translateY(110vh); opacity: 0; }
+  }
+
+  .city-lights {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40%;
+    background: linear-gradient(to top, rgba(10,30,60,0.6) 0%, transparent 100%);
+  }
+
+  /* ——— CHAPTER 4: THE SEARCH ——— */
+  #ch4 {
+    background: radial-gradient(ellipse at 50% 70%, rgba(0,30,60,0.5) 0%, transparent 60%),
+                linear-gradient(to bottom, #060912, #020510);
+  }
+
+  .ocean-glow {
+    position: absolute;
+    bottom: -100px; left: -10%; right: -10%;
+    height: 300px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(0,80,160,0.15) 0%, transparent 70%);
+    animation: ocean-breathe 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ocean-breathe {
+    0%, 100% { transform: scaleX(1) translateY(0); }
+    50% { transform: scaleX(1.05) translateY(-10px); }
+  }
+
+  .creature-fragment {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,200,160,0.15) 0%, transparent 70%);
+    animation: creature-pulse 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes creature-pulse {
+    0%, 100% { opacity: 0.2; transform: scale(1) rotate(0deg); }
+    50% { opacity: 0.6; transform: scale(1.2) rotate(10deg); }
+  }
+
+  /* ——— CHAPTER 5: THAT EVENING ——— */
+  #ch5 {
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,100,150,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse at 30% 70%, rgba(80,0,140,0.1) 0%, transparent 50%),
+                linear-gradient(to bottom, #060912, #0a0515);
+  }
+
+  .star-constellation {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .reply-bubble {
+    background: rgba(255,45,120,0.08);
+    border: 1px solid rgba(255,45,120,0.2);
+    border-radius: 20px;
+    padding: 1.2rem 1.8rem;
+    font-style: italic;
+    color: rgba(255,200,220,0.8);
+    font-size: 1.05rem;
+    margin-top: 1.5rem;
+    position: relative;
+    animation: reply-glow 3s ease-in-out infinite;
+  }
+
+  @keyframes reply-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,45,120,0.1); }
+    50% { box-shadow: 0 0 40px rgba(255,45,120,0.3); }
+  }
+
+  .moon-glow {
+    position: absolute;
+    top: 5%; right: 10%;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,240,200,0.15) 0%, rgba(255,220,150,0.05) 50%, transparent 70%);
+    box-shadow: 0 0 60px rgba(255,240,200,0.1);
+    animation: moon-drift 10s ease-in-out infinite;
+  }
+
+  @keyframes moon-drift {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(5px, -8px); }
+  }
+
+  /* ——— CHAPTER 6: SHE CHOSE ME ——— */
+  #ch6 {
+    background: radial-gradient(ellipse at 50% 40%, rgba(255,45,120,0.08) 0%, transparent 60%),
+                linear-gradient(to bottom, #0a0515, #060912);
+  }
+
+  .heart-float {
+    position: absolute;
+    font-size: 1.2rem;
+    animation: heart-rise linear infinite;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  @keyframes heart-rise {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    20% { opacity: 0.8; }
+    80% { opacity: 0.3; }
+    100% { transform: translateY(-80vh) scale(1.5) rotate(20deg); opacity: 0; }
+  }
+
+  .constellation-silhouette {
+    position: absolute;
+    top: 10%; left: 50%; transform: translateX(-50%);
+    width: 400px; height: 300px;
+    pointer-events: none;
+    opacity: 0.15;
+  }
+
+  /* ——— CHAPTER 7: CHAOS ——— */
+  #ch7 {
+    background: radial-gradient(ellipse at 50% 50%, rgba(200,20,20,0.08) 0%, transparent 60%),
+                linear-gradient(to bottom, #0d0408, #060912);
+  }
+
+  .lightning-flash {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(255,80,80,0.03);
+    animation: lightning 12s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes lightning {
+    0%, 95%, 100% { opacity: 0; }
+    96% { opacity: 1; }
+    97% { opacity: 0; }
+    98% { opacity: 0.7; }
+    99% { opacity: 0; }
+  }
+
+  .shattered-text {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    color: rgba(255,80,80,0.7);
+    text-shadow: 2px 2px 0 rgba(0,0,255,0.3), -2px -2px 0 rgba(255,0,0,0.3);
+    text-align: center;
+    letter-spacing: 0.15em;
+    animation: chaos-shake 8s ease-in-out infinite;
+  }
+
+  @keyframes chaos-shake {
+    0%, 80%, 100% { transform: none; }
+    82% { transform: translate(-2px, 1px) skew(-1deg); }
+    84% { transform: translate(2px, -1px) skew(1deg); }
+    86% { transform: translate(-1px, 2px); }
+    88% { transform: none; }
+  }
+
+  .healing-text {
+    color: rgba(180,220,255,0.6);
+    font-style: italic;
+    margin-top: 1rem;
+    animation: heal-glow 4s ease-in-out infinite;
+  }
+
+  @keyframes heal-glow {
+    0%, 100% { text-shadow: none; }
+    50% { text-shadow: 0 0 20px rgba(180,220,255,0.5); }
+  }
+
+  /* ——— FINAL: FOREVER ——— */
+  #ch8 {
+    background: radial-gradient(ellipse at 50% 30%, rgba(0,160,180,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 30% 70%, rgba(100,0,180,0.06) 0%, transparent 50%),
+                linear-gradient(to bottom, #060912, #030810);
+  }
+
+  .aurora {
+    position: absolute;
+    top: 0; left: -20%; right: -20%;
+    height: 60%;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(0,200,150,0.04) 20%,
+      rgba(60,0,200,0.05) 40%,
+      rgba(200,0,150,0.04) 60%,
+      transparent 80%);
+    animation: aurora-wave 12s ease-in-out infinite;
+    pointer-events: none;
+    filter: blur(30px);
+  }
+
+  @keyframes aurora-wave {
+    0%, 100% { transform: translateX(0) scaleY(1); }
+    33% { transform: translateX(2%) scaleY(1.05); }
+    66% { transform: translateX(-2%) scaleY(0.95); }
+  }
+
+  .creature-reveal {
+    position: absolute;
+    bottom: 10%; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 300px;
+    pointer-events: none;
+  }
+
+  .final-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.3rem, 3vw, 2.2rem);
+    font-style: italic;
+    text-align: center;
+    color: rgba(232,238,255,0.7);
+    max-width: 650px;
+    line-height: 1.8;
+    padding: 0 2rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1.2s ease 0.6s;
+  }
+
+  .final-quote.visible { opacity: 1; transform: translateY(0); }
+
+  .creature-final {
+    margin-top: 4rem;
+    opacity: 0;
+    transition: opacity 2s ease 1.5s;
+    position: relative;
+    z-index: 2;
+  }
+
+  .creature-final.visible { opacity: 1; }
+
+  /* ——— DIVIDER ——— */
+  .section-divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,45,120,0.6), transparent);
+    margin: 2rem auto;
+  }
+
+  /* ——— FLOATING PARTICLES (global) ——— */
+  .particle-field {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,45,120,0.4);
+    animation: particle-drift linear infinite;
+  }
+
+  @keyframes particle-drift {
+    0% { transform: translate(0, 0) scale(0); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 0.5; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(2); opacity: 0; }
+  }
+
+  /* ——— CHAPTER COLOR THEMES ——— */
+  #ch1 .chapter-title { color: rgba(255,200,120,0.9); }
+  #ch2 .chapter-title { color: rgba(140,180,255,0.9); }
+  #ch3 .chapter-title { color: rgba(120,160,220,0.9); }
+  #ch4 .chapter-title { color: rgba(0,200,160,0.9); }
+  #ch5 .chapter-title { color: rgba(255,150,200,0.9); }
+  #ch6 .chapter-title { color: rgba(255,45,120,0.95); text-shadow: 0 0 40px rgba(255,45,120,0.5); }
+  #ch7 .chapter-title { color: rgba(255,80,80,0.9); }
+  #ch8 .chapter-title { color: rgba(200,240,255,0.95); }
+
+  #ch1 .chapter-label { color: rgba(255,180,80,0.6); }
+  #ch2 .chapter-label { color: rgba(100,140,255,0.6); }
+  #ch3 .chapter-label { color: rgba(100,140,220,0.6); }
+  #ch4 .chapter-label { color: rgba(0,200,160,0.6); }
+  #ch5 .chapter-label { color: rgba(255,100,180,0.6); }
+  #ch6 .chapter-label { color: rgba(255,45,120,0.7); }
+  #ch7 .chapter-label { color: rgba(255,80,80,0.6); }
+  #ch8 .chapter-label { color: rgba(150,220,255,0.6); }
+
+  /* ——— RESPONSIVE ——— */
+  @media (max-width: 600px) {
+    nav { padding: 1rem 1.2rem; }
+    .nav-chapters { display: none; }
+    .story-box { padding: 2rem 1.5rem; }
+  }
+
+  /* ——— SCROLL PROGRESS ——— */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(to right, rgba(255,45,120,0.8), rgba(100,140,255,0.8));
+    z-index: 200;
+    transition: width 0.1s;
+  }
+
+  /* ——— CURSOR GLOW ——— */
+  .cursor-glow {
+    position: fixed;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,45,120,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 50;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+  }
+
+  /* ——— CHAPTER CONNECTOR ——— */
+  .chapter-connector {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 1px; height: 80px;
+    background: linear-gradient(to bottom, transparent, rgba(255,45,120,0.2), transparent);
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<div class="cursor-glow" id="cursor-glow"></div>
+<canvas id="star-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Paraorthacodus</div>
+  <div class="nav-chapters">
+    <a href="#ch1">I</a>
+    <a href="#ch2">II</a>
+    <a href="#ch3">III</a>
+    <a href="#ch4">IV</a>
+    <a href="#ch5">V</a>
+    <a href="#ch6">VI</a>
+    <a href="#ch7">VII</a>
+    <a href="#ch8">VIII</a>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section id="hero">
+  <div class="hero-bg-pulse"></div>
+  <div class="hero-bg-pulse2"></div>
+  <div class="hero-glitch" aria-hidden="true"><div class="glitch-text">IN SEARCH OF PARAORTHACODUS</div></div>
+  <h1 class="hero-title">IN SEARCH OF<br>PARAORTHACODUS</h1>
+  <p class="hero-subtitle">"Some creatures are myths. Some love stories are too."</p>
+  <div class="scroll-indicator">
+    <span class="scroll-text">scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH1: FIRST GLANCE ===================== -->
+<section id="ch1">
+  <div class="sun-glow"></div>
+  <div id="petals-container"></div>
+  <div class="particle-field" id="pf1"></div>
+  <div class="chapter-label">Chapter I</div>
+  <h2 class="chapter-title">The First Glance</h2>
+  <div class="section-divider"></div>
+  <div class="story-box">
+    <p class="story-text">
+      It was an ordinary afternoon that refused to be ordinary. Golden light fell through dusty classroom windows, catching every floating particle like it was trying to show you something you'd spend years remembering.
+    </p>
+    <div class="story-quote">"And then — without warning — the world rearranged itself around a single face."</div>
+    <p class="story-text">
+      She wasn't doing anything remarkable. That was the remarkable part. Just existing, quietly, in a way that made the rest of the room feel like backdrop. Like the universe had been waiting to introduce you to her — and chose this exact, golden, unremarkable Tuesday.
+    </p>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH2: SILENT LOVE ===================== -->
+<section id="ch2">
+  <div class="particle-field" id="pf2"></div>
+  <div class="chapter-label">Chapter II</div>
+  <h2 class="chapter-title">Silent Love</h2>
+  <div class="section-divider"></div>
+  <div class="story-box">
+    <div class="typewriter">I wrote your name in drafts I never sent...</div>
+    <p class="story-text" style="margin-top:2rem;">
+      The loudest love is sometimes the one that never speaks. Corridors became theaters of careful glances. Every proximity was a small ceremony you held alone — a religion of nearness that had no doctrine, only devotion.
+    </p>
+    <div class="messages-container">
+      <div class="floating-msg">"I counted how many times you laughed today."</div>
+      <div class="floating-msg right">"Seven. It was seven."</div>
+      <div class="floating-msg">"I wanted to speak… but fear was louder."</div>
+    </div>
+    <div class="story-quote">"Some love stories are written entirely in silence — and read only by the heart that wrote them."</div>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH3: DISTANCE ===================== -->
+<section id="ch3">
+  <div class="rain-container" id="rain-container"></div>
+  <div class="city-lights"></div>
+  <div class="chapter-label">Chapter III</div>
+  <h2 class="chapter-title">Distance</h2>
+  <div class="section-divider"></div>
+  <div class="story-box">
+    <p class="story-text">
+      Then came the space between. Not chosen — just arrived, the way seasons do, without asking. Cities expanded. Trains moved in one direction. The sky above different platforms stitched itself together through memory alone.
+    </p>
+    <div class="story-quote">"Distance is not the enemy of love. Distance is merely love's most honest test."</div>
+    <p class="story-text">
+      The rain knew. Rain always knows. It fell on both cities simultaneously — as if the sky refused to let the distance go uncommented. You stood at your window. She stood at hers. The same rain. Different silences.
+    </p>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH4: THE SEARCH ===================== -->
+<section id="ch4">
+  <div class="ocean-glow"></div>
+  <div class="creature-fragment" style="width:400px;height:400px;bottom:-100px;left:50%;transform:translateX(-50%);animation-delay:-2s;"></div>
+  <div class="creature-fragment" style="width:200px;height:200px;bottom:50px;left:25%;animation-delay:-1s;"></div>
+  <div class="creature-fragment" style="width:150px;height:150px;bottom:80px;right:20%;animation-delay:-3s;"></div>
+  <div class="chapter-label">Chapter IV</div>
+  <h2 class="chapter-title">The Search</h2>
+  <div class="section-divider"></div>
+  <div class="story-box">
+    <p class="story-text">
+      In the deep water of ambition and loneliness, something ancient stirred. Paraorthacodus — the creature of myth — is not found in oceans or textbooks. It lives in the place where searching becomes surviving.
+    </p>
+    <div class="story-quote">"Some search for meaning. Some search for belonging. Some search for the one face that makes the search feel worth it."</div>
+    <p class="story-text">
+      You wandered through confusion, through dark corridors of self, through the vast underwater territories of becoming — and at the edges of perception, something glowed. Something waited. Not yet fully seen. Mystery is always power.
+    </p>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH5: THAT EVENING ===================== -->
+<section id="ch5">
+  <div class="moon-glow"></div>
+  <canvas class="star-constellation" id="constellation-canvas"></canvas>
+  <div class="chapter-label">Chapter V</div>
+  <h2 class="chapter-title">That Evening</h2>
+  <div class="section-divider"></div>
+  <div class="story-box">
+    <p class="story-text">
+      Some evenings rearrange your entire timeline. Before and after become meaningful — the world splits into the version that existed before that evening, and everything that came after.
+    </p>
+    <div class="reply-bubble">
+      "I've been thinking about you too." — Her reply arrived and the whole sky shifted.
+    </div>
+    <p class="story-text" style="margin-top:1.5rem;">
+      Three words. Seven syllables. A complete rewriting of what was possible. The stars didn't rearrange themselves — they had always been arranged this way, spelling your names in patterns older than language.
+    </p>
+    <div class="story-quote">"When she replied, it wasn't just a message. It was a door opening in a wall I had thought was solid."</div>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH6: SHE CHOSE ME ===================== -->
+<section id="ch6">
+  <div id="hearts-container"></div>
+  <div class="chapter-label">Chapter VI</div>
+  <h2 class="chapter-title">She Chose Me</h2>
+  <div class="section-divider"></div>
+  <div class="story-box">
+    <p class="story-text">
+      Of all the possible choices — of all the doors she could have walked through — she chose the one that led to you. There is no greater mystery than being chosen by someone whose choices you respect.
+    </p>
+    <div class="story-quote">"She chose me. Not because I was the best option. But because I was the real one."</div>
+    <p class="story-text">
+      The roses didn't bloom for drama. They bloomed because something in the universe recognized what was happening and decided to dress accordingly. Love this real deserves ceremony, even when ceremony is just a private flowering between two souls learning each other's language.
+    </p>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH7: CHAOS ===================== -->
+<section id="ch7">
+  <div class="lightning-flash"></div>
+  <div class="chapter-label">Chapter VII</div>
+  <div class="shattered-text">THE CHAOS OF LOVE</div>
+  <div class="section-divider"></div>
+  <div class="story-box" style="border-color: rgba(255,80,80,0.15);">
+    <p class="story-text">
+      Real love is not a still painting. It is a storm — terrifying, electric, alive. Arguments that arrived like thunder. Silences as heavy as atmosphere. Moments where the glass between you seemed to crack.
+    </p>
+    <div class="story-quote" style="border-left-color: rgba(255,80,80,0.4); color: rgba(255,180,180,0.6);">"We broke — and the breaking proved we were real. Fragile things don't shatter. Only real ones do."</div>
+    <p class="healing-text story-text">
+      Then — slowly — the storms quieted. Not because they ran out of thunder. But because both of you chose the other side of them. Chaos that ends in stillness is not destruction. It is alchemical. It is transformation wearing lightning's face.
+    </p>
+  </div>
+  <div class="chapter-connector"></div>
+</section>
+
+<!-- ===================== CH8: FOREVER ===================== -->
+<section id="ch8">
+  <div class="aurora"></div>
+  <div class="chapter-label">Chapter VIII · The Final</div>
+  <h2 class="chapter-title">Forever</h2>
+  <div class="section-divider"></div>
+  <p class="final-quote">
+    "Some love stories are not found.<br>They are survived."
+  </p>
+  <div class="creature-final">
+    <svg width="520" height="280" viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" style="opacity:1">
+      <defs>
+        <radialGradient id="creatureGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#00c8a0" stop-opacity="0.25"/>
+          <stop offset="50%" stop-color="#0060ff" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="transparent" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bodyGrad" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#00e0b0" stop-opacity="0.5"/>
+          <stop offset="100%" stop-color="#003060" stop-opacity="0.2"/>
+        </radialGradient>
+        <filter id="glowFilter">
+          <feGaussianBlur stdDeviation="4" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Outer glow -->
+      <ellipse cx="260" cy="150" rx="220" ry="110" fill="url(#creatureGlow)"/>
+      <!-- Body -->
+      <path d="M 100 160 Q 130 100 200 120 Q 230 80 260 90 Q 290 80 320 120 Q 390 100 420 160 Q 390 200 320 190 Q 290 210 260 200 Q 230 210 200 190 Q 130 200 100 160 Z"
+            fill="url(#bodyGrad)" filter="url(#glowFilter)" opacity="0.9"/>
+      <!-- Fins -->
+      <path d="M 160 150 Q 130 120 100 100 Q 130 140 140 165" fill="rgba(0,200,160,0.15)" stroke="rgba(0,200,160,0.3)" stroke-width="0.5" fill-rule="evenodd"/>
+      <path d="M 360 150 Q 390 120 420 100 Q 390 140 380 165" fill="rgba(0,200,160,0.15)" stroke="rgba(0,200,160,0.3)" stroke-width="0.5"/>
+      <!-- Dorsal -->
+      <path d="M 230 120 Q 250 60 260 50 Q 270 60 290 120" fill="rgba(0,200,160,0.1)" stroke="rgba(0,200,160,0.25)" stroke-width="0.5" fill-rule="evenodd"/>
+      <!-- Eye glow -->
+      <circle cx="230" cy="135" r="8" fill="rgba(0,200,160,0.2)" filter="url(#glowFilter)"/>
+      <circle cx="230" cy="135" r="4" fill="rgba(0,240,200,0.6)"/>
+      <circle cx="228" cy="133" r="1.5" fill="rgba(255,255,255,0.8)"/>
+      <circle cx="290" cy="135" r="8" fill="rgba(0,200,160,0.2)" filter="url(#glowFilter)"/>
+      <circle cx="290" cy="135" r="4" fill="rgba(0,240,200,0.6)"/>
+      <circle cx="288" cy="133" r="1.5" fill="rgba(255,255,255,0.8)"/>
+      <!-- Bioluminescence dots -->
+      <circle cx="200" cy="155" r="2" fill="rgba(0,255,200,0.6)"/>
+      <circle cx="220" cy="170" r="1.5" fill="rgba(0,255,200,0.5)"/>
+      <circle cx="250" cy="165" r="2.5" fill="rgba(0,255,200,0.7)"/>
+      <circle cx="280" cy="170" r="1.5" fill="rgba(0,255,200,0.5)"/>
+      <circle cx="310" cy="160" r="2" fill="rgba(0,255,200,0.6)"/>
+      <circle cx="340" cy="150" r="1.5" fill="rgba(100,200,255,0.5)"/>
+      <circle cx="180" cy="145" r="1.5" fill="rgba(100,200,255,0.5)"/>
+      <!-- Tail -->
+      <path d="M 100 160 Q 60 140 30 120 Q 50 155 30 180 Q 60 170 100 160" fill="rgba(0,160,120,0.15)" stroke="rgba(0,200,160,0.2)" stroke-width="0.5"/>
+      <!-- Reflections -->
+      <path d="M 200 105 Q 240 95 280 105" stroke="rgba(200,255,240,0.2)" stroke-width="1" fill="none"/>
+      <!-- Name label -->
+      <text x="260" y="250" text-anchor="middle" font-family="Cinzel, serif" font-size="11" fill="rgba(0,200,160,0.5)" letter-spacing="4">P A R A O R T H A C O D U S</text>
+    </svg>
+  </div>
+  <div class="story-box" style="margin-top:3rem; border-color: rgba(0,200,160,0.15); max-width:650px;">
+    <p class="story-text" style="text-align:center; color: rgba(200,240,255,0.7); font-size:1.1rem;">
+      Paraorthacodus was never just a creature. It was everything you searched for — in the deep ocean of yourself, in every corridor, in every unsent message, in every glance across a golden room. She was what you were searching for. And the search itself — every lonely mile of it — was what made you worthy of finding her.
+    </p>
+    <div class="section-divider" style="margin-top:2rem;"></div>
+    <p style="text-align:center; font-family:'Space Mono',monospace; font-size:0.6rem; letter-spacing:0.3em; color:rgba(255,255,255,0.15); margin-top:1.5rem;">END OF TRANSMISSION</p>
+  </div>
+</section>
+
+<script>
+// ===================== STAR CANVAS =====================
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [], W, H;
+
+function initCanvas() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  stars = [];
+  for(let i = 0; i < 280; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.5 + 0.2,
+      a: Math.random(),
+      speed: Math.random() * 0.3 + 0.05,
+      pulse: Math.random() * Math.PI * 2,
+      color: Math.random() > 0.8 ? '#ff6090' : (Math.random() > 0.5 ? '#a0b8ff' : '#e8eeff')
+    });
+  }
+}
+
+function drawStars() {
+  ctx.clearRect(0, 0, W, H);
+  const t = Date.now() * 0.001;
+  const scrollRatio = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+
+  stars.forEach(s => {
+    s.pulse += 0.015;
+    const alpha = s.a * (0.5 + 0.5 * Math.sin(s.pulse));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y + scrollRatio * 30, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.color.replace(')', `,${alpha})`).replace('rgb', 'rgba').replace('#', 'rgba(').replace('e8eeff', '232,238,255').replace('a0b8ff', '160,184,255').replace('ff6090', '255,96,144');
+    if(s.color === '#e8eeff') ctx.fillStyle = `rgba(232,238,255,${alpha})`;
+    else if(s.color === '#a0b8ff') ctx.fillStyle = `rgba(160,184,255,${alpha})`;
+    else ctx.fillStyle = `rgba(255,96,144,${alpha})`;
+    ctx.fill();
+  });
+
+  // Occasional shooting star
+  if(Math.random() < 0.003) {
+    const sx = Math.random() * W;
+    const sy = Math.random() * H * 0.5;
+    const grad = ctx.createLinearGradient(sx, sy, sx + 100, sy + 40);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.5, 'rgba(255,255,255,0.8)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx + 100, sy + 40);
+    ctx.stroke();
+  }
+
+  requestAnimationFrame(drawStars);
+}
+
+window.addEventListener('resize', initCanvas);
+initCanvas();
+drawStars();
+
+// ===================== SCROLL PROGRESS =====================
+const progressBar = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  progressBar.style.width = pct + '%';
+});
+
+// ===================== CURSOR GLOW =====================
+const cursorGlow = document.getElementById('cursor-glow');
+document.addEventListener('mousemove', e => {
+  cursorGlow.style.left = e.clientX + 'px';
+  cursorGlow.style.top = e.clientY + 'px';
+});
+
+// ===================== INTERSECTION OBSERVER =====================
+const observables = document.querySelectorAll('.chapter-label, .chapter-title, .story-box, .final-quote, .creature-final');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.15 });
+observables.forEach(el => io.observe(el));
+
+// ===================== PETALS (ch1) =====================
+const petalsCon = document.getElementById('petals-container');
+if(petalsCon) {
+  for(let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*10}s;width:${6+Math.random()*8}px;height:${8+Math.random()*12}px;background:rgba(255,${140+Math.floor(Math.random()*80)},${60+Math.floor(Math.random()*60)},${0.1+Math.random()*0.2});transform:rotate(${Math.random()*360}deg);`;
+    petalsCon.appendChild(p);
+  }
+}
+
+// ===================== RAIN (ch3) =====================
+const rainCon = document.getElementById('rain-container');
+if(rainCon) {
+  for(let i = 0; i < 60; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'rain-drop';
+    const h = 40 + Math.random() * 80;
+    drop.style.cssText = `left:${Math.random()*100}%;height:${h}px;animation-duration:${0.6+Math.random()*0.8}s;animation-delay:${Math.random()*2}s;opacity:${0.2+Math.random()*0.4};`;
+    rainCon.appendChild(drop);
+  }
+}
+
+// ===================== HEARTS (ch6) =====================
+const heartsCon = document.getElementById('hearts-container');
+const heartSymbols = ['♥', '❤', '💗', '✦', '✧', '◆'];
+if(heartsCon) {
+  for(let i = 0; i < 20; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = heartSymbols[Math.floor(Math.random()*heartSymbols.length)];
+    h.style.cssText = `left:${Math.random()*100}%;bottom:${Math.random()*30}%;font-size:${0.6+Math.random()*1.2}rem;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*12}s;color:rgba(255,45,120,${0.2+Math.random()*0.4});`;
+    heartsCon.appendChild(h);
+  }
+}
+
+// ===================== CONSTELLATION CANVAS (ch5) =====================
+const conCanvas = document.getElementById('constellation-canvas');
+if(conCanvas) {
+  const cctx = conCanvas.getContext('2d');
+  const cW = conCanvas.offsetWidth || 600;
+  const cH = conCanvas.offsetHeight || 400;
+  conCanvas.width = cW;
+  conCanvas.height = cH;
+
+  const points = [];
+  for(let i = 0; i < 25; i++) {
+    points.push({
+      x: Math.random() * cW,
+      y: Math.random() * cH,
+      r: Math.random() * 1.5 + 0.5,
+      a: Math.random(),
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+
+  function drawConstellation() {
+    cctx.clearRect(0, 0, cW, cH);
+    const t = Date.now() * 0.001;
+
+    // Connect nearby points
+    for(let i = 0; i < points.length; i++) {
+      for(let j = i + 1; j < points.length; j++) {
+        const dx = points[i].x - points[j].x;
+        const dy = points[i].y - points[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist < 120) {
+          cctx.strokeStyle = `rgba(255,150,200,${0.15 * (1 - dist/120)})`;
+          cctx.lineWidth = 0.5;
+          cctx.beginPath();
+          cctx.moveTo(points[i].x, points[i].y);
+          cctx.lineTo(points[j].x, points[j].y);
+          cctx.stroke();
+        }
+      }
+    }
+
+    points.forEach(p => {
+      p.pulse += 0.02;
+      const a = p.a * (0.4 + 0.6 * Math.sin(p.pulse));
+      cctx.beginPath();
+      cctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      cctx.fillStyle = `rgba(255,200,230,${a})`;
+      cctx.fill();
+    });
+
+    requestAnimationFrame(drawConstellation);
+  }
+  drawConstellation();
+}
+
+// ===================== PARTICLE FIELDS =====================
+function createParticles(containerId, color, count) {
+  const con = document.getElementById(containerId);
+  if(!con) return;
+  for(let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 1 + Math.random() * 3;
+    const dx = (Math.random() - 0.5) * 200;
+    const dy = -(50 + Math.random() * 150);
+    p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;background:${color};animation-duration:${4+Math.random()*6}s;animation-delay:${Math.random()*8}s;--dx:${dx}px;--dy:${dy}px;`;
+    con.appendChild(p);
+  }
+}
+
+createParticles('pf1', 'rgba(255,180,80,0.5)', 20);
+createParticles('pf2', 'rgba(100,140,255,0.5)', 20);
+</script>
+</body>
+</html>
